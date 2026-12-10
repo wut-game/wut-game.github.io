@@ -136,10 +136,16 @@ route();
 (function(){
 var EP="https://wut.altervista.org/api/track.php";
 function host(r){try{return r?new URL(r).hostname:'';}catch(e){return '';}}
+var tok='';try{tok=sessionStorage.getItem('wutt')||'';}catch(e){}
+if(!tok){
+  try{var a=new Uint8Array(12);crypto.getRandomValues(a);tok=Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+  catch(e){tok=String(Date.now())+Math.random().toString(16).slice(2,10);}
+  try{sessionStorage.setItem('wutt',tok);}catch(e){}
+}
 function send(type,btn){
   try{
     var q=new URLSearchParams(location.search);
-    var d=JSON.stringify({type:type,button:btn||'',ref:host(document.referrer),utm:q.get('utm_source')||''});
+    var d=JSON.stringify({id:tok,type:type,button:btn||'',ref:host(document.referrer),utm:q.get('utm_source')||''});
     fetch(EP,{method:'POST',body:d,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}});
   }catch(e){}
 }
